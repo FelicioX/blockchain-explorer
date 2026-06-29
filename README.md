@@ -1,161 +1,282 @@
-Iquidus Explorer - 1.6.1
-================
+# Blockchain Explorer
 
-An open source block explorer written in node.js.
+An open source blockchain explorer written in Node.js.
 
-### See it in action
+Originally developed as the **Iquidus Explorer**, this project provides a complete web interface for browsing blockchain data including blocks, transactions, wallet addresses, network statistics and market information through JSON-RPC communication with a compatible cryptocurrency daemon.
 
-* https://explorer.win.win
+This repository preserves the original implementation and history while serving as part of my software engineering portfolio focused on blockchain infrastructure and cryptocurrency development.
 
+---
 
-### Requires
+## Features
 
-*  node.js >= 0.10.28
-*  mongodb 2.6.x
-*  *coind
+* Block explorer
+* Transaction explorer
+* Address explorer
+* Rich List
+* Network statistics
+* Peer information
+* Market data
+* JSON-RPC integration
+* MongoDB backend
+* Cluster mode support
+* Multi-wallet compatible
+* Responsive web interface
 
-### Create database
+---
+
+## Technologies
+
+* Node.js
+* Express
+* MongoDB
+* JavaScript
+* HTML
+* CSS
+* JSON-RPC
+
+---
+
+## Repository Structure
+
+```
+bin/
+lib/
+locale/
+markets/
+plugins/
+public/
+routes/
+scripts/
+tmp/
+views/
+
+app.js
+package.json
+settings.json.template
+```
+
+---
+
+## See it in action
+
+https://explorer.win.win
+
+---
+
+## Requires
+
+* node.js >= 0.10.28
+* mongodb 2.6.x
+* *coind
+
+---
+
+## Create database
 
 Enter MongoDB cli:
 
-    $ mongo
+```
+$ mongo
+```
 
-Create databse:
+Create database:
 
-    > use explorerdb
+```
+> use explorerdb
+```
 
 Create user with read/write access:
 
-    > db.createUser( { user: "iquidus", pwd: "3xp!0reR", roles: [ "readWrite" ] } )
+```
+> db.createUser( { user: "iquidus", pwd: "3xp!0reR", roles: [ "readWrite" ] } )
+```
 
-*note: If you're using mongo shell 2.4.x, use the following to create your user:
+*If you're using MongoDB shell 2.4.x, use:*
 
-    > db.addUser( { user: "username", pwd: "password", roles: [ "readWrite"] })
+```
+> db.addUser( { user: "username", pwd: "password", roles: [ "readWrite"] })
+```
 
-### Get the source
+---
 
-    git clone https://github.com/NewCapital/Blockchain-Explorer explorer
+## Get the source
 
-### Install node modules
+```
+git clone https://github.com/FelicioX/blockchain-explorer.git
+```
 
-    cd explorer && npm install --production
+---
 
-### Configure
+## Install node modules
 
-    cp ./settings.json.template ./settings.json
+```
+cd Blockchain-Explorer
 
-*Make required changes in settings.json*
+npm install --production
+```
 
-### Start Explorer
+---
 
-    npm start
+## Configure
 
-*note: mongod must be running to start the explorer*
+```
+cp ./settings.json.template ./settings.json
+```
 
-As of version 1.4.0 the explorer defaults to cluster mode, forking an instance of its process to each cpu core. This results in increased performance and stability. Load balancing gets automatically taken care of and any instances that for some reason die, will be restarted automatically. For testing/development (or if you just wish to) a single instance can be launched with
+Make the required changes in **settings.json** before starting the explorer.
 
-    node --stack-size=10000 bin/instance
+---
 
-To stop the cluster you can use
+## Start Explorer
 
-    npm stop
+```
+npm start
+```
 
-### Syncing databases with the blockchain
+**Note:** `mongod` must be running before starting the explorer.
 
-sync.js (located in scripts/) is used for updating the local databases. This script must be called from the explorers root directory.
+As of version **1.4.0**, the explorer runs in cluster mode by default, creating one process per CPU core. This improves performance, load balancing and process recovery.
 
-    Usage: node scripts/sync.js [database] [mode]
+To launch a single instance:
 
-    database: (required)
-    index [mode] Main index: coin info/stats, transactions & addresses
-    market       Market data: summaries, orderbooks, trade history & chartdata
+```
+node --stack-size=10000 bin/instance
+```
 
-    mode: (required for index database only)
-    update       Updates index from last sync to current block
-    check        checks index for (and adds) any missing transactions/addresses
-    reindex      Clears index then resyncs from genesis to current block
+To stop the cluster:
 
-    notes:
-    * 'current block' is the latest created block when script is executed.
-    * The market database only supports (& defaults to) reindex mode.
-    * If check mode finds missing data(ignoring new data since last sync),
-      index_timeout in settings.json is set too low.
+```
+npm stop
+```
 
+---
 
-*It is recommended to have this script launched via a cronjob at 1+ min intervals.*
+## Syncing databases with the blockchain
 
-**crontab**
+`sync.js` (located in `scripts/`) updates the local databases.
 
-*Example crontab; update index every minute and market data every 2 minutes*
+Run from the explorer root directory.
 
-    */1 * * * * cd /path/to/explorer && /usr/bin/nodejs scripts/sync.js index update > /dev/null 2>&1
-    */2 * * * * cd /path/to/explorer && /usr/bin/nodejs scripts/sync.js market > /dev/null 2>&1
-    */5 * * * * cd /path/to/explorer && /usr/bin/nodejs scripts/peers.js > /dev/null 2>&1
+Usage:
 
-### Wallet
+```
+node scripts/sync.js [database] [mode]
+```
 
-Iquidus Explorer is intended to be generic so it can be used with any wallet following the usual standards. The wallet must be running with atleast the following flags
+Database:
 
-    -daemon -txindex
+```
+index [mode] Main index: coin info/stats, transactions & addresses
 
-### Donate to the ORIGINAL DEVELOPER (not New Capital)
+market       Market data: summaries, orderbooks, trade history & chartdata
+```
 
-    BTC: 168hdKA3fkccPtkxnX8hBrsxNubvk4udJi
-    JBS: JZp9893FMmrm1681bDuJBU7c6w11kyEY7D
+Mode:
 
-### Known Issues
+```
+update       Updates index from last sync to current block
 
-**script is already running.**
+check        Checks index for missing transactions and addresses
 
-If you receive this message when launching the sync script either a) a sync is currently in progress, or b) a previous sync was killed before it completed. If you are certian a sync is not in progress remove the index.pid from the tmp folder in the explorer root directory.
+reindex      Clears the database and rebuilds it from genesis
+```
 
-    rm tmp/index.pid
+Notes:
 
-**exceeding stack size**
+* "Current block" refers to the latest block available when the script starts.
+* The market database supports only reindex mode.
+* If **check** repeatedly finds missing data, increase `index_timeout` inside `settings.json`.
 
-    RangeError: Maximum call stack size exceeded
+---
 
-Nodes default stack size may be too small to index addresses with many tx's. If you experience the above error while running sync.js the stack size needs to be increased.
+## Cron Example
 
-To determine the default setting run
+It is recommended to synchronize the databases automatically.
 
-    node --v8-options | grep -B0 -A1 stack_size
+Example crontab:
 
-To run sync.js with a larger stack size launch with
+```
+*/1 * * * * cd /path/to/explorer && /usr/bin/nodejs scripts/sync.js index update > /dev/null 2>&1
 
-    node --stack-size=[SIZE] scripts/sync.js index update
+*/2 * * * * cd /path/to/explorer && /usr/bin/nodejs scripts/sync.js market > /dev/null 2>&1
 
-Where [SIZE] is an integer higher than the default.
+*/5 * * * * cd /path/to/explorer && /usr/bin/nodejs scripts/peers.js > /dev/null 2>&1
+```
 
-*note: SIZE will depend on which blockchain you are using, you may need to play around a bit to find an optimal setting*
+---
 
-### License
+## Wallet
 
-Copyright (c) 2015, Iquidus Technology  
-Copyright (c) 2015, Luke Williams  
+The explorer is designed to be generic and compatible with wallets that implement the standard JSON-RPC interface.
+
+The daemon should be started with at least:
+
+```
+-daemon
+
+-txindex
+```
+
+---
+
+## Known Issues
+
+### Script is already running
+
+If synchronization stops unexpectedly, remove the PID file:
+
+```
+rm tmp/index.pid
+```
+
+---
+
+### Exceeding stack size
+
+```
+RangeError: Maximum call stack size exceeded
+```
+
+To check the current stack size:
+
+```
+node --v8-options | grep -B0 -A1 stack_size
+```
+
+To increase it:
+
+```
+node --stack-size=[SIZE] scripts/sync.js index update
+```
+
+The optimal stack size depends on the blockchain being indexed.
+
+---
+
+## Credits
+
+Original project:
+
+* Iquidus Technology
+* Luke Williams
+
+This repository preserves the original implementation and complete Git history while maintaining compatibility with blockchain daemons supporting the standard JSON-RPC interface.
+
+---
+
+## Historical Note
+
+This repository has been preserved as part of my software engineering portfolio to demonstrate practical experience with blockchain infrastructure, blockchain explorers, Node.js applications and cryptocurrency ecosystems.
+
+---
+
+## License
+
+Copyright (c) 2015, Iquidus Technology
+
+Copyright (c) 2015, Luke Williams
+
 All rights reserved.
 
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-* Redistributions of source code must retain the above copyright notice, this
-  list of conditions and the following disclaimer.
-
-* Redistributions in binary form must reproduce the above copyright notice,
-  this list of conditions and the following disclaimer in the documentation
-  and/or other materials provided with the distribution.
-
-* Neither the name of Iquidus Technology nor the names of its
-  contributors may be used to endorse or promote products derived from
-  this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+This project remains distributed under the original BSD 3-Clause License.
